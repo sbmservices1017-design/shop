@@ -1,3 +1,7 @@
+# ShopDesk Pro v0.9.18 — Readable A4/A5 Invoice Layout
+
+See [INVOICE_PRINT_UPDATE_V0_9_18.md](INVOICE_PRINT_UPDATE_V0_9_18.md) for exact updates and printing acceptance checks. Only `lib/invoice_print.dart`, release metadata and documentation changed; existing POS, stock, accounts, invoices, returns, payroll and license logic are unchanged.
+
 # ShopDesk Pro v0.9.17 — Ledger reversal-date test fix
 
 # ShopDesk Pro v0.9.16 — Calculator, H&M-style A4/A5 Invoice, Dozen
@@ -7,7 +11,7 @@ The update is based on the full ShopDesk v0.9.15 Flutter source.
 - **Independent Material Cost Estimator** appears directly below Dashboard in the left navigation.
   It ports the H&M Asaan Material Cost Calculator algorithms from the supplied Python/PySide6 source: materials with Pieces, Dozen, Gross or Gram, cost per piece, per dozen, packing/other cost, production capacity, remaining material value, saved estimates and CSV export.
   History is stored separately under Documents/ShopDesk_Cost_Estimator/saved_estimates.json and **does not update ShopDesk inventory, invoices or accounts**. No separate Python installation or second .exe is required for this Flutter module.
-- **A4/A5 Invoice Print**: Sale and Purchase invoice list -> View/Print -> Save A4, Save A5, Print A4 or Print A5. Inspired by the supplied invoice shahbaz.pdf: gold divider, navy heading table, seller and customer, Piece/Dozen rates, grand total and signature. Actual shop profile/logo, invoice and party data replace the PDF sample. The PDF is paginated automatically on the selected paper size; extra blank pages are not intentionally appended.
+- **A4/A5 Invoice Print**: Sale and Purchase invoice list -> View/Print -> Save A4, Save A5, Print A4 or Print A5. Inspired by the supplied invoice shahbaz.pdf: gold divider, navy heading table, seller and customer, a single POS-entered Rate, centered readable item rows, bottom-anchored totals and signature. Actual shop profile/logo, invoice and party data replace the PDF sample. The PDF is paginated automatically on the selected paper size; extra blank pages are not intentionally appended.
 - **Dozen variation**: Product -> Add Size/Variation -> Product comes as -> Dozen (1 Dozen = 12 Pieces). POS allows sale or purchase in Dozen or in loose Pieces. Each change uses a canonical 12-piece stock conversion.
 
 ## Windows Build
