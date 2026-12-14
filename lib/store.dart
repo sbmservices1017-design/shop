@@ -185,8 +185,8 @@ class Store {
     int? sheetsPerRoll,
     double openingPacks=0,
   }) async {
-    if(!{'piece','set','packet','roll','table_sheet_roll'}.contains(packing)) {
-      throw const FormatException('Choose Piece, Set, Packet, Roll or Table Sheet Roll');
+    if(!{'piece','set','packet','dozen','roll','table_sheet_roll'}.contains(packing)) {
+      throw const FormatException('Choose Piece, Set, Packet, Dozen, Roll or Table Sheet Roll');
     }
     // Finished, ready-made Table Sheets are counted as individual Sheets.
     // This is a DIFFERENT variation from a length-based Roll (Feet/Gazz).
@@ -200,7 +200,7 @@ class Store {
     // Stock is always stored in feet for Rolls and pieces for Sets/Packets.
     // New simple catalog collects Gazz per Roll; older clients can still
     // supply packSize in Feet to keep existing tests and data compatible.
-    final factor=packing=='table_sheet_roll' ? sheetsPerRoll!.toDouble()
+    final factor=packing=='dozen' ? 12.0 : packing=='table_sheet_roll' ? sheetsPerRoll!.toDouble()
         : (packing=='roll' && rollGazz!=null
           ? rollGazz*feetPerGazz : (packing=='piece'?1.0:packSize));
     if(rollGazz!=null && (packing!='roll' || !rollGazz.isFinite || rollGazz<=0)) {
@@ -380,7 +380,7 @@ class Store {
     p.id AS product_id,(SELECT vv.value FROM variant_values vv JOIN attributes a ON a.id=vv.attribute_id WHERE vv.variant_id=v.id AND lower(a.name)='size' LIMIT 1) AS size_label,(SELECT group_concat(a.name||': '||vv.value,', ') FROM variant_values vv JOIN attributes a ON a.id=vv.attribute_id WHERE vv.variant_id=v.id) AS attrs,
     CASE WHEN EXISTS(SELECT 1 FROM variant_units ts WHERE ts.variant_id=v.id AND ts.unit='table sheet' AND ts.factor=1)
       THEN '1 Roll = '||(SELECT CAST(ru.factor AS INTEGER) FROM variant_units ru WHERE ru.variant_id=v.id AND ru.unit='roll')||' Table Sheets'
-      ELSE (SELECT u.unit||' of '||CAST(u.factor AS TEXT)||' '||v.unit FROM variant_units u WHERE u.variant_id=v.id AND u.unit IN ('set','packet','roll') LIMIT 1) END AS package
+      ELSE (SELECT u.unit||' of '||CAST(u.factor AS TEXT)||' '||v.unit FROM variant_units u WHERE u.variant_id=v.id AND u.unit IN ('set','packet','dozen','roll') LIMIT 1) END AS package
     FROM variants v JOIN products p ON p.id=v.product_id JOIN categories c ON c.id=p.category_id
     LEFT JOIN stock_movements m ON m.variant_id=v.id WHERE v.active=1 AND p.active=1 AND c.active=1 GROUP BY v.id ORDER BY p.name,v.sku''');
   /// A variant has one canonical stock unit (variants.unit).  All purchase/sale

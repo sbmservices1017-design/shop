@@ -17,6 +17,9 @@ import 'nexa_theme.dart';
 import 'brand_identity.dart';
 import 'shop_shortcuts.dart';
 import 'return_pos.dart';
+import 'material_cost_calculator.dart';
+import 'invoice_print.dart';
+import 'package:pdf/pdf.dart';
 import 'package:flutter/services.dart';
 
 void main() {
@@ -103,9 +106,11 @@ class _ShellState extends State<Shell> {
     (label:'Employees & Payroll',icon:Icons.badge_outlined),
     (label:'Accounts & Journal',icon:Icons.account_balance_outlined),
     (label:'Reports / Export',icon:Icons.analytics_outlined),
-    (label:'Settings & Backup',icon:Icons.settings_outlined)
+    (label:'Settings & Backup',icon:Icons.settings_outlined),
+    (label:'Cost Estimate Calculator',icon:Icons.calculate_outlined)
   ];
   String moduleKey(int i)=>switch(i){
+    16=>'Dashboard', // Standalone tool; shares Dashboard view permission only.
     1||2=>'Sales / Billing',3||5=>'Returns & Refunds',4=>'Purchases',
     6=>'Products & Variants',7=>'Categories & Fields',
     _=>menu[i].label
@@ -192,6 +197,8 @@ class _ShellState extends State<Shell> {
     10=>PartiesScreen(kind:'supplier',onChange:refresh),
     11=>ExpenseScreen(onChange:refresh),12=>EmployeeScreen(onChange:refresh),
     13=>AccountsScreen(onChange:refresh),14=>ReportsScreen(revision:revision),
+    15=>const SettingsHub(),
+    16=>const MaterialCostCalculator(),
     _=>const SettingsHub()};}
   Future<void> searchModules(List<int> available) async {
     final chosen=await showSearch<int?>(context:context,delegate:_ModuleSearchDelegate(menu,available));
@@ -234,7 +241,7 @@ class _ShellState extends State<Shell> {
           const Padding(padding:EdgeInsets.only(left:5,top:5),child:Text('PRO',style:TextStyle(color:Nexa.brightBlue,fontWeight:FontWeight.w800,fontSize:9))),
         ])),
         Expanded(child:ListView(padding:const EdgeInsets.symmetric(horizontal:16),children:[
-          for(final i in available)Padding(padding:const EdgeInsets.only(bottom:5),child:Material(
+          for(final i in [if(available.contains(0)) 0, if(available.contains(16)) 16, for(final i in available) if(i!=0 && i!=16) i])Padding(padding:const EdgeInsets.only(bottom:5),child:Material(
             color:Colors.transparent,child:InkWell(borderRadius:BorderRadius.circular(9),onTap:()=>setState((){if(page!=1)previousPage=page;page=i;}),child:Container(
               height:45,padding:const EdgeInsets.symmetric(horizontal:13),decoration:BoxDecoration(
                 gradient:i==page?Nexa.blueGradient:null,borderRadius:BorderRadius.circular(9)),
@@ -626,7 +633,13 @@ class _DocumentScreenState extends State<DocumentScreen>{final s=Store.instance;
           SizedBox(height:160,child:SingleChildScrollView(child:listing(
             const ['Date','Account','Amount'],allPayments.map((p)=>[
             txt(p['date']),txt(p['account']),txt(funds(p['amount']))]).toList())))
-        ]])) ,actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close')),OutlinedButton.icon(onPressed:()=>Exports.pdf(rpt),icon:const Icon(Icons.picture_as_pdf),label:const Text('PDF')),FilledButton.icon(onPressed:()=>Exports.pdf(rpt,print:true),icon:const Icon(Icons.print),label:const Text('A4 Print'))]));
+        ]])) ,actions:[
+          TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Close')),
+          OutlinedButton(onPressed:()=>ShopInvoicePrinter.saveInvoice(row['id'] as int,paper:PdfPageFormat.a4),child:const Text('Save A4 PDF')),
+          OutlinedButton(onPressed:()=>ShopInvoicePrinter.saveInvoice(row['id'] as int,paper:PdfPageFormat.a5),child:const Text('Save A5 PDF')),
+          FilledButton.icon(onPressed:()=>ShopInvoicePrinter.printInvoice(row['id'] as int,paper:PdfPageFormat.a4),icon:const Icon(Icons.print),label:const Text('Print A4')),
+          FilledButton.icon(onPressed:()=>ShopInvoicePrinter.printInvoice(row['id'] as int,paper:PdfPageFormat.a5),icon:const Icon(Icons.print),label:const Text('Print A5')),
+        ]));
     }catch(e){if(mounted)await showError(context,e);}
   }
   @override Widget build(BuildContext context)=>FutureBuilder<List<Map<String,Object?>>>(
@@ -653,7 +666,7 @@ class _DocumentScreenState extends State<DocumentScreen>{final s=Store.instance;
           return [txt(r['date']),txt(r['invoice']),txt(r['party']),txt(funds(r['total'])),txt(funds(r['returned_amount'])),txt(rs((total-numVal(r['returned_amount']))/100)),txt(funds(r['paid'])),txt(funds(total-paid)),
             Text(paymentStatus,style:TextStyle(color:paymentStatus=='Paid'?const Color(0xFF16865B):const Color(0xFFBA651A),fontWeight:FontWeight.w800)),
             txt(r['status']),buttons([
-              small('View / Print A4',()=>previewInvoice(r),icon:Icons.print_outlined),
+              small('View / Print A4 or A5',()=>previewInvoice(r),icon:Icons.print_outlined),
               if(r['status']=='POSTED'&&paid<total && r['party_id']!=null)
                 small('Add Installment',()=>payInvoiceInstallment(r),icon:Icons.payments_outlined),
               if(r['status']=='POSTED')small('Correct invoice',()=>create(r['id'] as int),icon:Icons.edit_note_outlined),

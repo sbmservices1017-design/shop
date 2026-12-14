@@ -1,4 +1,4 @@
-name: Build ShopDesk Windows EXE (v0.9.15)
+name: Build ShopDesk Windows EXE (v0.9.16)
 
 on:
   workflow_dispatch:
@@ -40,7 +40,7 @@ jobs:
           if (-not (Test-Path 'lib/commercial_core.dart')) { throw 'Commercial upgrade source missing' }
           if (-not (Test-Path 'lib/license_public.dart')) { throw 'License public key missing' }
           if (Test-Path 'shopdesk_license_private.pem') { throw 'PRIVATE SIGNING KEY MUST NEVER BE COMMITTED TO GITHUB' }
-          if (-not ((Get-Content 'SOURCE_VERSION.txt' -Raw).Contains('SHOPDESK_SOURCE_0_9_15'))) { throw 'ShopDesk v0.9.15 source version missing' }
+          if (-not ((Get-Content 'SOURCE_VERSION.txt' -Raw).Contains('SHOPDESK_SOURCE_0_9_16'))) { throw 'ShopDesk v0.9.16 source version missing' }
           if (-not $source.Contains('paymentAccountOptions')) { throw 'Payment account holder/ID helper missing' }
           if (-not $source.Contains('postDocumentSplit')) { throw 'Split tender accounting not uploaded' }
           if (-not $source.Contains('recordInvoiceInstallment')) { throw 'Invoice installment handler missing' }
@@ -83,7 +83,11 @@ jobs:
           if (-not ((Get-Content 'lib/simple_catalog.dart' -Raw).Contains('Filter Variations by Size'))) { throw 'Size filter missing' }
           if (-not $ui.Contains("Key('stock-search')")) { throw 'Stock search missing' }
           if (-not (Test-Path 'test/stock_expense_products_test.dart')) { throw 'Stock/Expense regression test missing' }
-          Write-Host 'ShopDesk v0.9.15 expense/stock/variation source verified'  
+          if (-not (Test-Path 'lib/material_cost_calculator.dart')) { throw 'Standalone material cost estimator missing' }
+          if (-not (Test-Path 'lib/invoice_print.dart')) { throw 'A4/A5 invoice print template missing' }
+          if (-not ((Get-Content 'lib/main.dart' -Raw).Contains('ShopInvoicePrinter.printInvoice'))) { throw 'A4/A5 printing not connected' }
+          if (-not $source.Contains("'dozen'")) { throw 'Dozen variation support missing' }
+          Write-Host 'ShopDesk v0.9.16 calculator/A4/A5/dozen source files verified'  
 
       - name: Generate native Windows files
         run: flutter create --platforms=windows --project-name shopdesk_flutter --no-pub .

@@ -129,6 +129,7 @@ class _SimpleProductsScreenState extends State<SimpleProductsScreen> {
       'table_sheet_roll'=>'Roll quantity',
       'set'=>'Set quantity',
       'packet'=>'Packet quantity',
+      'dozen'=>'Dozen quantity',
       _=>'Piece quantity',
     };
     try{
@@ -146,11 +147,12 @@ class _SimpleProductsScreenState extends State<SimpleProductsScreen> {
             items:const [DropdownMenuItem(value:'piece',child:Text('Pieces')),
               DropdownMenuItem(value:'set',child:Text('Set (3, 5, 7, 9 or any number)')),
               DropdownMenuItem(value:'packet',child:Text('Packet (sell loose Pieces too)')),
+              DropdownMenuItem(value:'dozen',child:Text('Dozen (1 Dozen = 12 Pieces)')),
               DropdownMenuItem(value:'roll',child:Text('Roll (sell Feet / Gazz)')),
               DropdownMenuItem(value:'table_sheet_roll',child:Text('Table Sheet Roll (sell individual Sheets)'))],
             onChanged:(v){if(v==null)return;setModal((){
               packing=v;
-              fields['packSize']!.text=switch(v){'set'=>'3','packet'=>'12',_=>'1'};
+              fields['packSize']!.text=switch(v){'set'=>'3','packet'=>'12','dozen'=>'12',_=>'1'};
             });}),
           if(packing=='set'||packing=='packet') ...[
             const SizedBox(height:12),TextFormField(controller:fields['packSize'],
@@ -196,6 +198,7 @@ class _SimpleProductsScreenState extends State<SimpleProductsScreen> {
               'table_sheet_roll'=>'Purchase in Rolls; sell Table Sheets individually or whole Rolls. Stock updates in Sheets.',
               'set'=>'Buy Sets; sell whole Sets or loose Pieces.',
               'packet'=>'Buy Packets; sell Packets or loose Pieces.',
+              'dozen'=>'Purchase or sell by Dozen or loose Pieces (1 Dozen = 12 Pieces).',
               _=>'Each Size / Color variation has separate Piece stock.'},
               style:const TextStyle(fontSize:12,color:Color(0xFF28577F))))
         ]))),actions:[TextButton(onPressed:()=>Navigator.pop(ctx),child:const Text('Cancel')),
@@ -234,7 +237,7 @@ class _SimpleProductsScreenState extends State<SimpleProductsScreen> {
       ('${p['name']} ${p['category']}'.toLowerCase().contains(search.trim().toLowerCase()))).toList();
     return Padding(padding:const EdgeInsets.all(23),child:Column(crossAxisAlignment:CrossAxisAlignment.start,children:[
       const Text('Products & Variations',style:TextStyle(fontSize:25,fontWeight:FontWeight.w800)),const SizedBox(height:6),
-      const Text('Category → Product → Variation. Set, Packet, Roll or Table Sheet Roll; POS converts automatically.',style:TextStyle(color:Colors.blueGrey)),
+      const Text('Category → Product → Variation. Set, Packet, Dozen, Roll or Table Sheet Roll; POS converts automatically.',style:TextStyle(color:Colors.blueGrey)),
       const SizedBox(height:15),Wrap(spacing:12,runSpacing:10,children:[
         SizedBox(width:260,child:TextField(decoration:const InputDecoration(prefixIcon:Icon(Icons.search),labelText:'Search products'),onChanged:(v)=>setState(()=>search=v))),
         SizedBox(width:230,child:DropdownButtonFormField<int?>(key:ValueKey(filterCategory),initialValue:filterCategory,

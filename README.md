@@ -1,3 +1,21 @@
+# ShopDesk Pro v0.9.16 — Calculator, H&M-style A4/A5 Invoice, Dozen
+
+The update is based on the full ShopDesk v0.9.15 Flutter source.
+
+- **Independent Material Cost Estimator** appears directly below Dashboard in the left navigation.
+  It ports the H&M Asaan Material Cost Calculator algorithms from the supplied Python/PySide6 source: materials with Pieces, Dozen, Gross or Gram, cost per piece, per dozen, packing/other cost, production capacity, remaining material value, saved estimates and CSV export.
+  History is stored separately under Documents/ShopDesk_Cost_Estimator/saved_estimates.json and **does not update ShopDesk inventory, invoices or accounts**. No separate Python installation or second .exe is required for this Flutter module.
+- **A4/A5 Invoice Print**: Sale and Purchase invoice list -> View/Print -> Save A4, Save A5, Print A4 or Print A5. Inspired by the supplied invoice shahbaz.pdf: gold divider, navy heading table, seller and customer, Piece/Dozen rates, grand total and signature. Actual shop profile/logo, invoice and party data replace the PDF sample. The PDF is paginated automatically on the selected paper size; extra blank pages are not intentionally appended.
+- **Dozen variation**: Product -> Add Size/Variation -> Product comes as -> Dozen (1 Dozen = 12 Pieces). POS allows sale or purchase in Dozen or in loose Pieces. Each change uses a canonical 12-piece stock conversion.
+
+## Windows Build
+Upload the **contents of ShopDesk**, not the wrapping ShopDesk folder, to the repository root. Keep .github/workflows/windows-build.yml and run GitHub Actions. The resulting Windows release is a folder containing the EXE and supporting DLLs/data.
+
+## Build/QA status
+ZIP integrity, SQL example calculations and static source checks can be tested outside Flutter. **Flutter analyzer, Flutter tests and Windows executable build have not been run here**. Validate A4/A5 physical printers, long invoices, and data migrations before use in production.
+
+Prior module and accounting functionality is retained in source; no existing DB entries are deliberately reset or modified by the calculator or printing template.
+
 # ShopDesk Pro v0.9.15 — Stock Ledger, Price Edit, Expense Delete, Variation UX
 
 Latest source changes and safe SQLite migrations: see [UPGRADE_V0_9_15_STOCK_EXPENSE_VARIATIONS.md](UPGRADE_V0_9_15_STOCK_EXPENSE_VARIATIONS.md). Flutter/Windows compilation is not verified in this environment. Test on a backup database before production use.

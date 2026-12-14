@@ -117,6 +117,24 @@ void main(){
       packSize:1,sheetsPerRoll:0,openingPacks:1),throwsFormatException);
   });
 
+  test('Dozen variation converts to 12 pieces and supports loose-piece sale',()async{
+    final category=await store.addCategory('Dozen Shop Products');
+    final product=await store.addProduct(category,'Electric Plug');
+    final variant=await store.createSimpleVariant(productId:product,
+      packing:'dozen',packSize:12,openingPacks:2);
+    expect(numVal((await store.stock()).firstWhere((r)=>r['id']==variant)['qty']),24);
+    final saleUnits=await store.unitOptions(variant,sale:true);
+    expect(saleUnits.any((u)=>u['unit']=='dozen' && numVal(u['factor'])==12),true);
+    expect(saleUnits.any((u)=>u['unit']=='pcs' && numVal(u['factor'])==1),true);
+    final customer=await store.addParty('customer','Dozen Test Customer','','');
+    final cash=(await store.read("SELECT id FROM accounts WHERE code='1000'")).first['id'] as int;
+    final sale=await store.postDocument('sale',customer,nowDate(),
+      [ItemLine(variant,5,110,unit:'pcs',factor:1)],0,cash);
+    expect(numVal((await store.stock()).firstWhere((r)=>r['id']==variant)['qty']),19);
+    await store.voidDocument(sale);
+    expect(numVal((await store.stock()).firstWhere((r)=>r['id']==variant)['qty']),24);
+  });
+
   test('dynamic sets of 3, 5, 7, 9 and loose packet pieces',()async{
     final category=await store.addCategory('Sets and Bundles');
     final product=await store.addProduct(category,'Kitchen Items');

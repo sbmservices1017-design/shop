@@ -89,7 +89,7 @@ class _ModernPosScreenState extends State<ModernPosScreen>{
     else{
       final newRow=_CartRow(entry);
       final units=availableUnits[entry['id'] as int]??[];
-      final preferences=sale?['table sheet']:['roll','packet','set'];
+      final preferences=sale?['table sheet']:['roll','packet','dozen','set'];
       for(final preferred in preferences){
         final matching=units.where((u)=>'${u['unit']}'.toLowerCase()==preferred);
         if(matching.isNotEmpty){newRow.unit='${matching.first['unit']}';newRow.factor.text='${numVal(matching.first['factor'])}';break;}
