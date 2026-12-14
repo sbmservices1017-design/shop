@@ -1,3 +1,5 @@
+# ShopDesk Pro v0.9.17 — Ledger reversal-date test fix
+
 # ShopDesk Pro v0.9.16 — Calculator, H&M-style A4/A5 Invoice, Dozen
 
 The update is based on the full ShopDesk v0.9.15 Flutter source.

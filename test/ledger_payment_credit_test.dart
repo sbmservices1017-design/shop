@@ -39,7 +39,20 @@ void main() {
     expect(after.rows.last[method],contains('Ledger Wallet'));
     expect(after.rows.last.last,'3000.00');
     await s.voidReceipt(receipt);
-    final reversed=await buildReport(s,ReportFilter(type:'Customer Ledger',start:'2026-10-01',end:'2026-10-31',party:customer));
+    // The payment is dated 2026-10-15, but the reversal is correctly posted
+    // on the actual reversal date (nowDate()). A fixed October-only report
+    // must not be expected to include a reversal posted in a later month.
+    final reversalRows=await s.read(
+      "SELECT date,payment_account_id FROM party_ledger WHERE source_type='void_receipt' AND source_id=? ORDER BY id DESC LIMIT 1",
+      [receipt],
+    );
+    expect(reversalRows,hasLength(1));
+    expect(reversalRows.first['payment_account_id'],wallet);
+    final reversalDate='${reversalRows.first['date']}';
+    final reportStart=reversalDate.compareTo('2026-10-01')<0?reversalDate:'2026-10-01';
+    final reportEnd=reversalDate.compareTo('2026-10-31')>0?reversalDate:'2026-10-31';
+    final reversed=await buildReport(s,ReportFilter(
+      type:'Customer Ledger',start:reportStart,end:reportEnd,party:customer));
     expect(reversed.rows.last[method],contains('Ledger Wallet'));
     expect(reversed.rows.last.last,'4000.00');
     expect((await s.read("SELECT coalesce(sum(total-paid),0) AS n FROM documents WHERE kind='sale' AND status='POSTED'")).first['n'],400000);
